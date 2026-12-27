@@ -25,6 +25,24 @@ jobs:
           mkdir -p "$PROJECT_DIR/src/components/security"
           cp pin-lock-patch/nativeApp.js "$PROJECT_DIR/src/lib/nativeApp.js"
           cp pin-lock-patch/PinLock.jsx "$PROJECT_DIR/src/components/security/PinLock.jsx"
+          mkdir -p "$PROJECT_DIR/public"
+          cp pin-lock-patch/trunswallet-icon.svg "$PROJECT_DIR/public/trunswallet-icon.svg"
+          python3 - "$PROJECT_DIR" <<'PYCODE'
+          import pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          candidates = [root / "src/main.jsx", root / "src/main.tsx", root / "src/index.jsx", root / "src/index.tsx"]
+          entry = next((p for p in candidates if p.exists()), None)
+          if entry is None:
+              raise SystemExit("Could not find React entry point to enforce PIN lock")
+          source = entry.read_text()
+          if "PinLock" not in source:
+              if "<App" not in source:
+                  raise SystemExit("Could not find App component render; refusing to build without PIN lock")
+              source = 'import PinLock from "./components/security/PinLock";\n' + source
+              source = source.replace("<App />", "<PinLock><App /></PinLock>")
+              entry.write_text(source)
+          print("PIN lock wrapper installed in", entry)
+          PYCODE
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
