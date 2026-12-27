@@ -55,7 +55,7 @@ export default function PinLock({ children }) {
   async function submit(e) {
     e.preventDefault();
     setError("");
-    if (!/^\\d{6}$/.test(pin)) return setError("6 haneli PIN girin.");
+    if (!/^\d{6}$/.test(pin)) return setError("6 haneli PIN girin.");
     setBusy(true);
     try {
       if (stage === "create") {
@@ -108,13 +108,13 @@ export default function PinLock({ children }) {
         <div className="space-y-3">
           <input aria-label="6 haneli PIN" type="password" inputMode="numeric" autoComplete="off"
             pattern="[0-9]{6}" maxLength={6} value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\\D/g, "").slice(0, 6))}
+            onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
             placeholder="••••••"
             className="w-full rounded-2xl border border-border bg-card px-4 py-4 text-center text-2xl tracking-[0.6em] outline-none focus:border-primary" />
           {stage === "create" && (
             <input aria-label="PIN tekrar" type="password" inputMode="numeric" autoComplete="off"
               pattern="[0-9]{6}" maxLength={6} value={confirm}
-              onChange={(e) => setConfirm(e.target.value.replace(/\\D/g, "").slice(0, 6))}
+              onChange={(e) => setConfirm(e.target.value.replace(/\D/g, "").slice(0, 6))}
               placeholder="PIN kodunu tekrar girin"
               className="w-full rounded-2xl border border-border bg-card px-4 py-4 text-center tracking-widest outline-none focus:border-primary" />
           )}
