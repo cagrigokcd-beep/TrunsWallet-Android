@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - ".github/workflows/android-apk.yml"
+      - "TrunsWallet-Android-Kaynak.zip"
 
 jobs:
   build:
