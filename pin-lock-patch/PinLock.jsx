@@ -98,7 +98,7 @@ export default function PinLock({ children }) {
         </div>
         <div className="text-center space-y-2">
           <div className="flex flex-col items-center gap-3">
-            <img src="/trunswallet-icon.png" alt="TrunsWallet" className="h-20 w-20 rounded-2xl shadow-lg" />
+            <img src="/trunswallet-icon.svg" alt="TrunsWallet" className="h-20 w-20 rounded-2xl shadow-lg" />
             <h1 className="font-heading text-2xl font-bold">TrunsWallet</h1>
           </div>
           <p className="text-sm text-muted-foreground">
