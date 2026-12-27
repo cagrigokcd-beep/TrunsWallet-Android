@@ -91,6 +91,38 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: npx cap sync android
 
+      - name: Apply blue shield as Android launcher icon
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          python3 -m pip install --quiet cairosvg pillow
+          python3 - <<'PYICON'
+          from pathlib import Path
+          import cairosvg
+          from PIL import Image
+          root = Path("android/app/src/main/res")
+          svg = Path("public/trunswallet-icon.svg")
+          if not svg.exists():
+              raise SystemExit("Blue shield logo SVG is missing")
+          sizes = {"mipmap-mdpi":48,"mipmap-hdpi":72,"mipmap-xhdpi":96,"mipmap-xxhdpi":144,"mipmap-xxxhdpi":192}
+          for folder, size in sizes.items():
+              target = root / folder
+              if not target.exists():
+                  continue
+              png = cairosvg.svg2png(url=str(svg), output_width=size, output_height=size)
+              for name in ("ic_launcher.png","ic_launcher_round.png","ic_launcher_foreground.png"):
+                  (target / name).write_bytes(png)
+          # Ensure Android adaptive launcher icons use the same shield foreground.
+          anydpi = root / "mipmap-anydpi-v26"
+          if anydpi.exists():
+              for name in ("ic_launcher.xml","ic_launcher_round.xml"):
+                  xml = anydpi / name
+                  if xml.exists():
+                      content = xml.read_text()
+                      content = content.replace("@mipmap/ic_launcher_foreground", "@mipmap/ic_launcher_foreground")
+                      xml.write_text(content)
+          print("Blue shield launcher icon applied to Android mipmap resources")
+          PYICON
+
       - name: Build debug APK
         working-directory: ${{ env.PROJECT_DIR }}/android
         run: |
