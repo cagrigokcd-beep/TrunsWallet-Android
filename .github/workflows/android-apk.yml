@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/android-apk.yml"
       - "TrunsWallet-Android-Kaynak.zip"
+      - "pin-lock-patch/**"
 
 jobs:
   build:
@@ -21,6 +22,9 @@ jobs:
           PROJECT_DIR="$(dirname "$(find source -maxdepth 4 -name package.json -print -quit)")"
           test -n "$PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          mkdir -p "$PROJECT_DIR/src/components/security"
+          cp pin-lock-patch/nativeApp.js "$PROJECT_DIR/src/lib/nativeApp.js"
+          cp pin-lock-patch/PinLock.jsx "$PROJECT_DIR/src/components/security/PinLock.jsx"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
